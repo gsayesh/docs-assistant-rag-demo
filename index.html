@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs Assistant: answers with citations, and the page that proves them</title>
+<meta name="description" content="A document assistant for a company's own documents. Every sentence of an answer cites the exact passage that proves it, it says when the documents do not say, and its quality is measured.">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="#/" aria-label="Docs Assistant, start page">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#191919"/><rect x="8" y="8" width="16" height="2.6" rx="1.3" fill="#fff" opacity=".55"/><rect x="6.5" y="13" width="19" height="6" rx="2" fill="#ffe27a"/><rect x="8" y="21.4" width="11" height="2.6" rx="1.3" fill="#fff" opacity=".55"/></svg>
+    <span class="brand-name">Docs Assistant</span>
+    <span class="brand-sub"><span class="full">Quillmere Instruments, a fictional sample company</span><span class="short">Fictional sample company</span></span>
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#/" data-tab="ask">Assistant</a>
+    <a href="#/eval" data-tab="eval">How well it works</a>
+    <a href="#/how" data-tab="how">How it works</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <!-- ============================================================ assistant -->
+  <div id="view-ask" class="ask">
+    <section class="col-chat" aria-label="Question and answer">
+      <div class="intro">
+        <h1>Ask the company documents</h1>
+        <p>Every sentence of an answer cites the passage that proves it. Select a sentence to see it highlighted in its document.</p>
+      </div>
+      <form id="ask-form" class="askbox" autocomplete="off">
+        <label class="sr" for="q">Your question</label>
+        <input id="q" name="q" type="text" maxlength="200" enterkeyhint="search" list="saved-questions" placeholder="Ask about leave, travel, passwords, the S4 sensor…">
+        <datalist id="saved-questions"></datalist>
+        <button type="submit">Ask</button>
+      </form>
+      <div class="suggest" id="suggest" aria-label="Recorded questions"></div>
+      <div id="thread" aria-live="polite"></div>
+    </section>
+    <aside id="source" class="col-source" aria-label="Source document">
+      <div class="src-bar">
+        <div class="src-where" id="src-where"></div>
+        <button type="button" class="src-btn" id="src-lib">All documents</button>
+        <button type="button" class="src-close" id="src-close" aria-label="Close the document">×</button>
+      </div>
+      <div class="src-scroll" id="src-scroll" tabindex="-1"></div>
+    </aside>
+  </div>
+
+  <!-- ============================================================ evaluation -->
+  <div id="view-eval" class="page" hidden></div>
+
+  <!-- ============================================================ pipeline -->
+  <div id="view-how" class="page page-wide" hidden>
+    <header class="page-head">
+      <h1>How it works</h1>
+      <p>Six steps from a folder of documents to an answer you can check. The first four find the passages, the fifth writes from them and nothing else, the sixth checks what was written.</p>
+    </header>
+    <div class="lanes" aria-hidden="true"><span>Find the passages</span><span>Write from them</span><span>Check the answer</span></div>
+    <ol class="pipe" aria-label="Pipeline">
+      <li class="card step">
+        <span class="step-n">1</span>
+        <h2>Documents</h2>
+        <p>PDF and Markdown files with owner, version, date and a status: current, superseded or public reference. PDF pages keep their page numbers.</p>
+        <div class="fact"><b data-fill="stats.pdf_documents"></b> PDF (<b data-fill="stats.pdf_pages"></b> pages) and <b data-fill="stats.markdown_documents"></b> Markdown documents, <b data-fill="stats.words"></b> words</div>
+      </li>
+      <li class="card step">
+        <span class="step-n">2</span>
+        <h2>Chunking</h2>
+        <p>Split by section. A rule keeps its exception, a table row its column names, every chunk its headings.</p>
+        <div class="fact"><b data-fill="stats.chunks"></b> chunks, median <b data-fill="stats.chunk_words_median"></b> words</div>
+      </li>
+      <li class="card step">
+        <span class="step-n">3</span>
+        <h2>Two searches</h2>
+        <p>Keyword search (BM25) with a company glossary, and a vector index that matches by meaning.</p>
+        <div class="fact">top <b data-fill="eval.config.first_stage_k"></b> from each search</div>
+      </li>
+      <li class="card step">
+        <span class="step-n">4</span>
+        <h2>Fuse and re-rank</h2>
+        <p>Both lists are merged by rank, then a cross-encoder reads question and passage together. Superseded versions move down.</p>
+        <div class="fact"><b data-fill="eval.config.candidates"></b> candidates, best <b data-fill="eval.config.top_k"></b> go on</div>
+      </li>
+      <li class="card step llm">
+        <span class="step-n">5</span>
+        <h2>Answer</h2>
+        <p>The language model sees only these passages. Every sentence cites one. If they do not answer: “The documents do not say.”</p>
+        <div class="fact">it reads <b data-fill="eval.config.top_k"></b> passages, a median of <b data-fill="eval.prompt_words.median"></b> words per question</div>
+      </li>
+      <li class="card step chk">
+        <span class="step-n">6</span>
+        <h2>Check</h2>
+        <p>Code compares each sentence with the passage it cites: its figures and its wording must be there. Failures are flagged, not hidden.</p>
+        <div class="fact"><b data-fill="eval.generation.supported"></b> of <b data-fill="eval.generation.sentences"></b> sentences confirmed</div>
+      </li>
+    </ol>
+    <div class="notes">
+      <section class="card note-card">
+        <h3>What runs on this page</h3>
+        <p>This page has no server. For the <span data-fill="eval.questions"></span> test questions it replays the answer the full pipeline produced, recorded with its passages, scores and checks. For any other question it offers the closest recorded answers and runs the keyword search of step 3 itself: the best passages, and an extract when one of them clearly matches. That mode is labelled and does not write answers.</p>
+      </section>
+      <section class="card note-card">
+        <h3>What the full pipeline uses</h3>
+        <ul>
+          <li>Python, with BM25 written from scratch and tested</li>
+          <li>Vectors: bge-small-en-v1.5, 384 dimensions, run locally</li>
+          <li>Re-ranker: ms-marco MiniLM cross-encoder, run locally</li>
+          <li>PDF reader: headings, lists, tables and page numbers from the page layout</li>
+          <li>Language model behind one interface, with clients for Anthropic and OpenAI; provider and key are read from environment variables. The clients are tested against stand-ins and were not run against the live services in this sample</li>
+          <li>The recorded answers were written by <span data-fill="eval.model"></span></li>
+        </ul>
+      </section>
+      <section class="card note-card">
+        <h3>Old versions and public sources</h3>
+        <p>Two policies in the sample were replaced by newer versions. Both versions stay searchable: the answer follows the current one and names the old rule only when asked. Two public US federal pages are included and always labelled as outside references.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <p>Sample data. Quillmere Instruments is a fictional company and its <span data-fill="stats.company_documents"></span> documents were written for this demonstration. Two more documents are public-domain pages of US federal agencies: IRS Topic no. 511, Business travel expenses, and OSHA, Worker Rights and Protections (excerpts), both retrieved on 29 December 2026. <span data-fill="stats.pdf_documents"></span> of the company documents are stored as PDF files made for this sample. Every figure on this site was measured on this data by the project's evaluation scripts.</p>
+</footer>
+
+<noscript><p style="padding:24px;max-width:60ch;margin:0 auto">This page needs JavaScript: the answers, the documents and the search all run in the browser.</p></noscript>
+<script src="assets/data.js" defer></script>
+<script src="assets/search.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
